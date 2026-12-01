@@ -29,7 +29,12 @@ class MssqlTestDB(dbtext.MSSQL_DBText):
     """A temporary database in SQL Server: in LocalDB, with its files in the current (TextTest sandbox) directory,
     or in the SQL Server instance named by the environment variable TUTORIAL_MSSQL_SERVER, e.g. .\\SQLEXPRESS"""
 
-    exclude_tables = ""
+    exclude_tables = "trace*"  # SQL Server's own tables
+
+    def get_primary_key_columns(self, ttcxn, tableName):
+        # As for SQLite: a table without a primary key is keyed on all its columns
+        return super().get_primary_key_columns(ttcxn, tableName) or \
+            tuple(col.column_name for col in ttcxn.cursor().columns(table=tableName))
 
     @classmethod
     def make_connection_string_template(cls):
