@@ -3,7 +3,7 @@
     "addressId": null,
     "companyNumber": "12345",
     "customerType": 2,
-    "externalId": "12345",
+    "externalId": null,
     "internalId": 45435,
     "masterExternalId": null,
     "name": null

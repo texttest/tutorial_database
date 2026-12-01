@@ -5,7 +5,7 @@ customers: [
     "customerType": 2,
     "externalId": "12345",
     "internalId": 45435,
-    "masterExternalId": null,
+    "masterExternalId": "12345",
     "name": "Acme Inc."
   }
 ]
