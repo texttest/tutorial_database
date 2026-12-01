@@ -31,7 +31,7 @@ class MssqlTestDB(dbtext.MSSQL_DBText):
     or in the SQL Server instance named by the environment variable TUTORIAL_MSSQL_SERVER, e.g. .\\SQLEXPRESS"""
 
     schema_file = "empty_db_mssql.sql"
-    exclude_tables = ""
+    exclude_tables = "trace*"  # SQL Server's own tables
 
     @classmethod
     def make_connection_string_template(cls):
