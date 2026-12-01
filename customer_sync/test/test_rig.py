@@ -8,9 +8,15 @@ from customer_data_access import CustomerDataAccess
 from customer_sync import CustomerSync, ConflictException
 from model_objects import ExternalCustomer
 
+# Which database to test with: "sqlite" (the default, works everywhere) or "mssql" (SQL Server LocalDB, Windows only).
+# Run TextTest with "-v mssql" to choose mssql: environment.csync.mssql sets this variable.
+DATABASE = os.getenv("TUTORIAL_DATABASE", "sqlite")
 
-class TestDB(dbtext.Sqlite3_DBText):
+
+class SqliteTestDB(dbtext.Sqlite3_DBText):
     """A temporary SQLite database, created as a file in the current (TextTest sandbox) directory"""
+
+    exclude_tables = "sqlite_*"  # SQLite's own bookkeeping
 
     def get_primary_key_columns(self, ttcxn, tableName):
         # dbtext can't find primary keys in SQLite by itself, and needs them to tell created rows from updated ones.
@@ -19,27 +25,38 @@ class TestDB(dbtext.Sqlite3_DBText):
         return tuple(col[1] for col in columns if col[5]) or tuple(col[1] for col in columns)
 
 
+class MssqlTestDB(dbtext.MSSQL_DBText):
+    """A temporary database in SQL Server LocalDB, with its files in the current (TextTest sandbox) directory"""
+
+    exclude_tables = ""
+
+
 def main():
     testdbname = "ttdb_" + str(os.getpid())  # some temporary name not to clash with other tests
+    TestDB = MssqlTestDB if DATABASE == "mssql" else SqliteTestDB
 
     with TestDB(testdbname) as db:
-        # Arrange: create the tables, and fill them with the data in the 'db_tables' folder, if there is one
+        # Arrange: create the tables, and fill them with the data in the 'db_tables' folder, if there is one.
+        # empty_db.sql works for both SQLite and SQL Server.
         db.create(sqlfile="empty_db.sql")
 
         with open("incoming.json", "r") as f:
             externalRecord = ExternalCustomer.from_json(f.read())
 
         # Act
-        with db.make_connection(testdbname) as conn:
+        conn = db.make_connection(testdbname)
+        try:
             customerSync = CustomerSync(CustomerDataAccess(conn))
             try:
                 customerSync.syncWithDataLayer(externalRecord)
             except ConflictException as e:
                 print(f"ConflictException: {e}")
+        finally:
+            conn.close()
 
         # Assert: write the rows that were created, updated or deleted, compared with 'db_tables',
-        # to created.json, updated.json and deleted.json. (The sqlite_* tables are SQLite's own bookkeeping.)
-        db.dumpchanges("{type}.json", exclude="sqlite_*")
+        # to created.json, updated.json and deleted.json.
+        db.dumpchanges("{type}.json", exclude=db.exclude_tables)
 
 
 if __name__ == "__main__":

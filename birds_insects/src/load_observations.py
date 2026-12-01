@@ -44,6 +44,8 @@ if __name__ == "__main__":
     import sys
 
     if len(sys.argv) < 2:
-        print("you must supply an argument - the SQLite database file to load the observations into")
+        print("you must supply an argument - the SQLite database file to load the observations into, "
+              "or a SQLAlchemy database URL")
         sys.exit(-1)
-    main(f"sqlite:///{sys.argv[1]}")
+    database = sys.argv[1]
+    main(database if "://" in database else f"sqlite:///{database}")

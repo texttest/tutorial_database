@@ -5,10 +5,16 @@ Run it from anywhere:
 
     python build_and_run.py                  # run the tests
     python build_and_run.py -t <test name>   # any further arguments go to TextTest, e.g. to run one test
+    python build_and_run.py --mssql          # Windows only: test with SQL Server LocalDB instead of SQLite
 
 It needs uv on PATH. TextTest runs through uvx, so nothing else needs installing first. The test rig runs
 in this folder's uv environment (see "interpreter" in test/config.csync), which is where dbtext and the
-program's own dependencies are installed. The databases are SQLite files, so no database server is needed.
+program's own dependencies are installed. By default the databases are SQLite files, so no database
+server is needed.
+
+With --mssql, TextTest runs with "-v mssql", so the test rig uses SQL Server LocalDB (see
+test/environment.csync.mssql). That needs SQL Server Express LocalDB and the Microsoft ODBC Driver for
+SQL Server installed.
 
 This is the TextTest console: when a test fails it asks whether to view the differences or approve
 them. The exit code is TextTest's: 0 when every test passed.
@@ -27,13 +33,20 @@ REQUIRED_TOOLS = ["uv"]
 REQUIRED_MODULES = ["dbtext", "dataclasses_json"]
 TEXTTEST = ["uvx", "--from", "texttest", "texttestc"]
 
+MSSQL_FLAG = "--mssql"
+MSSQL_HELP = """To use SQL Server, install these, then try again:
+  - SQL Server Express LocalDB: run the SQL Server Express installer from
+    https://www.microsoft.com/sql-server/sql-server-downloads and choose "Download Media" > "LocalDB"
+  - Microsoft ODBC Driver for SQL Server, e.g.: winget install Microsoft.msodbcsql.18"""
 
-def check_required_tools() -> None:
-    missing = [tool for tool in REQUIRED_TOOLS if shutil.which(tool) is None]
+
+def check_required_tools(tools: list[str]) -> None:
+    missing = [tool for tool in tools if shutil.which(tool) is None]
     if missing:
         sys.exit(
             f"Not found on PATH: {', '.join(missing)}. Please install and try again."
             + ("\nTo install uv, see https://docs.astral.sh/uv/getting-started/installation/" if "uv" in missing else "")
+            + ("\n" + MSSQL_HELP if "SqlLocalDB" in missing else "")
         )
 
 
@@ -42,19 +55,38 @@ def run(command: list[str]) -> int:
     return subprocess.run(command, check=False, cwd=EXERCISE_DIR).returncode
 
 
-def check_environment() -> bool:
-    imports = "import " + ", ".join(REQUIRED_MODULES)
+def check_environment(modules: list[str]) -> bool:
+    imports = "import " + ", ".join(modules)
     if run(["uv", "run", "--quiet", "python", "-c", imports]) != 0:
         print(f"The uv environment in {EXERCISE_DIR} can't do '{imports}'.", file=sys.stderr)
         return False
     return True
 
 
+def check_mssql_driver() -> bool:
+    check = "import sys, pyodbc; sys.exit(not any(d.startswith(('ODBC Driver', 'SQL Server')) for d in pyodbc.drivers()))"
+    if run(["uv", "run", "--quiet", "python", "-c", check]) != 0:
+        print("No ODBC driver for SQL Server found.\n" + MSSQL_HELP, file=sys.stderr)
+        return False
+    return True
+
+
 def main() -> int:
-    check_required_tools()
-    if run(["uv", "sync", "--quiet"]) != 0 or not check_environment():
+    args = sys.argv[1:]
+    use_mssql = MSSQL_FLAG in args
+    tools, modules, texttest_args = REQUIRED_TOOLS, REQUIRED_MODULES, []
+    if use_mssql:
+        if sys.platform != "win32":
+            sys.exit("SQL Server LocalDB only runs on Windows. Run without --mssql to use SQLite.")
+        args.remove(MSSQL_FLAG)
+        tools, modules, texttest_args = [*tools, "SqlLocalDB"], [*modules, "pyodbc"], ["-v", "mssql"]
+
+    check_required_tools(tools)
+    if run(["uv", "sync", "--quiet"]) != 0 or not check_environment(modules):
         return 1
-    return run([*TEXTTEST, "-d", str(TEST_DIR), "-a", APP, "-con", *sys.argv[1:]])
+    if use_mssql and not check_mssql_driver():
+        return 1
+    return run([*TEXTTEST, "-d", str(TEST_DIR), "-a", APP, "-con", *texttest_args, *args])
 
 
 if __name__ == "__main__":

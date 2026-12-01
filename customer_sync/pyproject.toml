@@ -10,4 +10,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "dbtext>=2.3.1",
+    "pyodbc>=5 ; sys_platform == 'win32'",
 ]
