@@ -11,7 +11,7 @@ class CustomerMatches:
         self.duplicates = []
 
     def has_duplicates(self):
-        return self.duplicates
+        return len(self.duplicates) > 0
 
     def add_duplicate(self, duplicate):
         self.duplicates.append(duplicate)
@@ -126,7 +126,7 @@ class CustomerDataLayer:
 
         if customer.shoppingLists:
             for sl in customer.shoppingLists:
-                data = ", ".join(sl)
+                data = ", ".join(sl.products)
                 self.cursor.execute('SELECT shoppinglistId FROM shoppinglists WHERE products=?', (data,))
                 shoppinglistId = self.cursor.fetchone()
                 if not shoppinglistId:
