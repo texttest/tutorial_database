@@ -121,7 +121,6 @@ class CustomerSync:
             customer = customerMatches.customer
             customer.externalId = externalId
             customer.masterExternalId = externalId
-            customerMatches.add_duplicate(None)
 
         return customerMatches
 
