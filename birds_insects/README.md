@@ -27,7 +27,7 @@ Read test_rig.py before you start. Each test runs it in its own sandbox director
 * runs the code in 'load_observations.py', which reads 'observations.csv'
 * uses dbtext to compare the database with 'db_tables', and writes the rows that were created, updated or deleted to 'created.json', 'updated.json' and 'deleted.json'
 
-If you run with SQL Server LocalDB instead of SQLite (`python build_and_run.py --mssql`, see the README in the folder above), the test rig creates the database from 'empty_db_mssql.sql', which has the same tables in SQL Server's dialect.
+If you run with SQL Server instead of SQLite (`python build_and_run.py --mssql`, see the README in the folder above), the test rig creates the database from 'empty_db_mssql.sql', which has the same tables in SQL Server's dialect.
 
 So the sandbox needs copies of 'empty_db.sql' (and 'empty_db_mssql.sql', for SQL Server), 'db_tables' and an 'observations.csv', and TextTest needs to be told to compare the json files that dbtext writes. Look up `copy_test_path` and `[collate_file]` in the TextTest documentation. When you put a file or folder with one of those names in a test directory, the test uses it instead of the one in the 'test' folder.
 
