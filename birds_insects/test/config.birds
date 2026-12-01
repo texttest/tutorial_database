@@ -13,6 +13,7 @@ full_name:Birds and Insects
 
 copy_test_path:observations.csv
 copy_test_path:empty_db.sql
+copy_test_path:empty_db_mssql.sql
 copy_test_path:db_tables
 
 [collate_file]
