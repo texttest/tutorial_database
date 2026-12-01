@@ -20,7 +20,7 @@ There are no test cases yet. Read 'test/test_rig.py' before you start. Each test
 * reads 'incoming.json' and synchronizes it with the database
 * uses dbtext to compare the database with 'db_tables', and writes the rows that were created, updated or deleted to 'created.json', 'updated.json' and 'deleted.json'
 
-If you run with SQL Server LocalDB instead of SQLite (`python build_and_run.py --mssql`, see the README in the folder above), the test rig creates the database in LocalDB instead. 'empty_db.sql' works for both.
+If you run with SQL Server instead of SQLite (`python build_and_run.py --mssql`, see the README in the folder above), the test rig creates the database in SQL Server instead. 'empty_db.sql' works for both.
 
 So the sandbox needs copies of 'empty_db.sql', 'incoming.json' and (for most tests) 'db_tables', and TextTest needs to be told to compare the json files that dbtext writes. Look up `copy_test_path` and `[collate_file]` in the TextTest documentation. Each test will need its own 'incoming.json', and probably its own 'db_tables' with the customers that already exist.
 

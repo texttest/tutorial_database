@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import os
+import shutil
 
 import dbtext
 
@@ -8,7 +9,7 @@ from customer_data_access import CustomerDataAccess
 from customer_sync import CustomerSync, ConflictException
 from model_objects import ExternalCustomer
 
-# Which database to test with: "sqlite" (the default, works everywhere) or "mssql" (SQL Server LocalDB, Windows only).
+# Which database to test with: "sqlite" (the default, works everywhere) or "mssql" (SQL Server, Windows only).
 # Run TextTest with "-v mssql" to choose mssql: environment.csync.mssql sets this variable.
 DATABASE = os.getenv("TUTORIAL_DATABASE", "sqlite")
 
@@ -25,9 +26,23 @@ class SqliteTestDB(dbtext.Sqlite3_DBText):
         return tuple(col[1] for col in columns if col[5]) or tuple(col[1] for col in columns)
 
 
+def default_mssql_server():
+    """None for LocalDB, if it is installed, otherwise .\\SQLEXPRESS, if there is one"""
+    if shutil.which("SqlLocalDB"):
+        return None
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL") as key:
+            winreg.QueryValueEx(key, "SQLEXPRESS")
+            return r".\SQLEXPRESS"
+    except OSError:
+        return None
+
+
 class MssqlTestDB(dbtext.MSSQL_DBText):
     """A temporary database in SQL Server: in LocalDB, with its files in the current (TextTest sandbox) directory,
-    or in the SQL Server instance named by the environment variable TUTORIAL_MSSQL_SERVER, e.g. .\\SQLEXPRESS"""
+    or in the SQL Server instance named by the environment variable TUTORIAL_MSSQL_SERVER, e.g. .\\SQLEXPRESS.
+    Without TUTORIAL_MSSQL_SERVER, it uses LocalDB if it is installed, otherwise a local SQLEXPRESS instance."""
 
     exclude_tables = "trace*"  # SQL Server's own tables
 
@@ -38,7 +53,7 @@ class MssqlTestDB(dbtext.MSSQL_DBText):
 
     @classmethod
     def make_connection_string_template(cls):
-        server = os.getenv("TUTORIAL_MSSQL_SERVER")
+        server = os.getenv("TUTORIAL_MSSQL_SERVER") or default_mssql_server()
         if server:  # log in to the server as the current Windows user
             template = "DRIVER={" + cls.get_driver() + "};SERVER=" + server + ";Trusted_Connection=yes;DATABASE=%s;"
         else:
