@@ -12,14 +12,17 @@ in this folder's uv environment (see "interpreter" in test/config.birds), which 
 program's own dependencies are installed. By default the databases are SQLite files, so no database
 server is needed.
 
-With --mssql, TextTest runs with "-v mssql", so the test rig uses SQL Server LocalDB (see
-test/environment.birds.mssql). That needs SQL Server Express LocalDB and the Microsoft ODBC Driver for
-SQL Server installed.
+With --mssql, TextTest runs with "-v mssql", so the test rig uses SQL Server (see
+test/environment.birds.mssql). That needs the Microsoft ODBC Driver for SQL Server, and either
+SQL Server Express LocalDB or a SQL Server instance on this machine, such as SQL Server Express. The
+test rig uses the instance named by the environment variable TUTORIAL_MSSQL_SERVER if it is set,
+otherwise LocalDB if it is installed, otherwise a local instance called SQLEXPRESS if there is one.
 
 This is the TextTest console: when a test fails it asks whether to view the differences or approve
 them. The exit code is TextTest's: 0 when every test passed.
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -34,10 +37,12 @@ REQUIRED_MODULES = ["dbtext", "sqlalchemy"]
 TEXTTEST = ["uvx", "--from", "texttest", "texttestc"]
 
 MSSQL_FLAG = "--mssql"
-MSSQL_HELP = """To use SQL Server, install these, then try again:
-  - SQL Server Express LocalDB: run the SQL Server Express installer from
-    https://www.microsoft.com/sql-server/sql-server-downloads and choose "Download Media" > "LocalDB"
-  - Microsoft ODBC Driver for SQL Server, e.g.: winget install Microsoft.msodbcsql.18"""
+MSSQL_SERVER_VARIABLE = "TUTORIAL_MSSQL_SERVER"
+MSSQL_HELP = f"""To use SQL Server, install these, then try again:
+  - SQL Server Express LocalDB, or SQL Server Express: run the SQL Server Express installer from
+    https://www.microsoft.com/sql-server/sql-server-downloads. For LocalDB, choose "Download Media" > "LocalDB".
+  - Microsoft ODBC Driver for SQL Server, e.g.: winget install Microsoft.msodbcsql.18
+To use another SQL Server instance, set {MSSQL_SERVER_VARIABLE} to its name, e.g. .\\SQLEXPRESS"""
 
 
 def check_required_tools(tools: list[str]) -> None:
@@ -46,8 +51,30 @@ def check_required_tools(tools: list[str]) -> None:
         sys.exit(
             f"Not found on PATH: {', '.join(missing)}. Please install and try again."
             + ("\nTo install uv, see https://docs.astral.sh/uv/getting-started/installation/" if "uv" in missing else "")
-            + ("\n" + MSSQL_HELP if "SqlLocalDB" in missing else "")
         )
+
+
+def has_local_sqlexpress() -> bool:
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL") as key:
+            winreg.QueryValueEx(key, "SQLEXPRESS")
+            return True
+    except OSError:
+        return False
+
+
+def choose_mssql_server() -> None:
+    """Tell the test rig which SQL Server to use, through the environment that TextTest passes on to it"""
+    if os.getenv(MSSQL_SERVER_VARIABLE):
+        print(f"Using SQL Server instance {os.environ[MSSQL_SERVER_VARIABLE]} (from {MSSQL_SERVER_VARIABLE})")
+    elif shutil.which("SqlLocalDB"):
+        print("Using SQL Server LocalDB")
+    elif has_local_sqlexpress():
+        os.environ[MSSQL_SERVER_VARIABLE] = r".\SQLEXPRESS"
+        print(r"Using SQL Server instance .\SQLEXPRESS")
+    else:
+        sys.exit("Neither SQL Server LocalDB nor a local SQLEXPRESS instance was found.\n" + MSSQL_HELP)
 
 
 def run(command: list[str]) -> int:
@@ -79,7 +106,8 @@ def main() -> int:
         if sys.platform != "win32":
             sys.exit("SQL Server LocalDB only runs on Windows. Run without --mssql to use SQLite.")
         args.remove(MSSQL_FLAG)
-        tools, modules, texttest_args = [*tools, "SqlLocalDB"], [*modules, "pyodbc"], ["-v", "mssql"]
+        choose_mssql_server()
+        modules, texttest_args = [*modules, "pyodbc"], ["-v", "mssql"]
 
     check_required_tools(tools)
     if run(["uv", "sync", "--quiet"]) != 0 or not check_environment(modules):

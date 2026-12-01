@@ -26,9 +26,20 @@ class SqliteTestDB(dbtext.Sqlite3_DBText):
 
 
 class MssqlTestDB(dbtext.MSSQL_DBText):
-    """A temporary database in SQL Server LocalDB, with its files in the current (TextTest sandbox) directory"""
+    """A temporary database in SQL Server: in LocalDB, with its files in the current (TextTest sandbox) directory,
+    or in the SQL Server instance named by the environment variable TUTORIAL_MSSQL_SERVER, e.g. .\\SQLEXPRESS"""
 
     exclude_tables = ""
+
+    @classmethod
+    def make_connection_string_template(cls):
+        server = os.getenv("TUTORIAL_MSSQL_SERVER")
+        if server:  # log in to the server as the current Windows user
+            template = "DRIVER={" + cls.get_driver() + "};SERVER=" + server + ";Trusted_Connection=yes;DATABASE=%s;"
+        else:
+            template = super().make_connection_string_template()
+        # ODBC Driver 18 encrypts connections by default, and a local server's certificate is self-signed
+        return template + "TrustServerCertificate=yes;"
 
 
 def main():
