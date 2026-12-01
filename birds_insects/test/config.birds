@@ -1,10 +1,12 @@
 # Full path to the System Under Test (or Java Main Class name)
 executable:${TEXTTEST_ROOT}/test_rig.py
 
+# Run the test rig in this exercise's uv environment (see ../pyproject.toml),
+# which has dbtext and the program's own dependencies installed
+interpreter:uv run --quiet --project ${TEXTTEST_ROOT}/..
 
 # Naming scheme to use for files for stdin,stdout and stderr
 filename_convention_scheme:standard
 
 # Expanded name to use for application
 full_name:Birds and Insects
-
