@@ -1,17 +1,33 @@
-CREATE DATABASE IF NOT EXISTS legacy;
-
-USE legacy;
-
-CREATE TABLE IF NOT EXISTS legacy.customers (
-    internalId        VARCHAR(10),
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE customers (
+    internalId        INT,
     externalId        VARCHAR(10),
     masterExternalId        VARCHAR(10),
     name        VARCHAR(100),
     customerType INT,
     companyNumber VARCHAR(12),
-    PRIMARY KEY (internalId)
+    addressId INT,
+    PRIMARY KEY (internalId),
+    FOREIGN KEY (addressId) REFERENCES addresses(addressId)
 );
-
-DELETE FROM legacy.customers;
-
-INSERT INTO legacy.customers VALUES ('45435', '12345', NULL, NULL, 2, '32423-342');
+INSERT INTO customers VALUES(45435,'12345',NULL,NULL,2,'32423-3425',NULL);
+CREATE TABLE addresses (
+        addressId        INT,
+        street VARCHAR(100),
+        city   VARCHAR(100),
+        postalCode VARCHAR(10),
+        PRIMARY KEY (addressId)
+    );
+CREATE TABLE shoppinglists (
+        shoppinglistId INT,
+        products  VARCHAR(500),
+        PRIMARY KEY (shoppinglistId)
+    );
+CREATE TABLE customer_shoppinglists (
+        customerId INT,
+        shoppinglistId INT,
+        FOREIGN KEY (customerId) REFERENCES customers(internalId),
+        FOREIGN KEY (shoppinglistId) REFERENCES shoppinglists(shoppinglistId)
+    );
+COMMIT;

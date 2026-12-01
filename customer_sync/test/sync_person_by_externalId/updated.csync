@@ -1,0 +1,11 @@
+customers: [
+  {
+    "addressId": 1,
+    "companyNumber": null,
+    "customerType": 1,
+    "externalId": "12345",
+    "internalId": 1,
+    "masterExternalId": null,
+    "name": "Joe Bloggs"
+  }
+]

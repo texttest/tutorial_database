@@ -41,7 +41,7 @@ class CustomerSync:
 
         self.updateContactInfo(externalCustomer, customer)
 
-        if customerMatches.has_duplicates:
+        if customerMatches.has_duplicates():
             for duplicate in customerMatches.duplicates:
                 self.updateDuplicate(externalCustomer, duplicate)
 
@@ -103,7 +103,7 @@ class CustomerSync:
         customerMatches = self.customerDataAccess.loadCompanyCustomer(externalId, companyNumber)
 
         if customerMatches.customer is not None and CustomerType.COMPANY != customerMatches.customer.customerType:
-            raise ConflictException("Existing customer for externalCustomer {externalId} already exists and is not a company")
+            raise ConflictException(f"Existing customer for externalCustomer {externalId} already exists and is not a company")
 
         if "ExternalId" == customerMatches.matchTerm:
             customerCompanyNumber = customerMatches.customer.companyNumber
@@ -121,7 +121,7 @@ class CustomerSync:
             customer = customerMatches.customer
             customer.externalId = externalId
             customer.masterExternalId = externalId
-            customerMatches.addDuplicate(None)
+            customerMatches.add_duplicate(None)
 
         return customerMatches
 

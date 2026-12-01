@@ -1,0 +1,20 @@
+addresses: [
+  {
+    "addressId": 1,
+    "city": "Helsingborg",
+    "postalCode": "SE-123 45",
+    "street": "123 main st"
+  }
+]
+customer_shoppinglists: [
+  {
+    "customerId": 45435,
+    "shoppinglistId": 1
+  }
+]
+shoppinglists: [
+  {
+    "products": "lipstick, blusher",
+    "shoppinglistId": 1
+  }
+]

@@ -1,0 +1,31 @@
+addresses: [
+  {
+    "addressId": 1,
+    "city": "Helsingborg",
+    "postalCode": "SE-123 45",
+    "street": "123 main st"
+  }
+]
+customer_shoppinglists: [
+  {
+    "customerId": 45436,
+    "shoppinglistId": 1
+  }
+]
+customers: [
+  {
+    "addressId": 1,
+    "companyNumber": "470813-8895",
+    "customerType": 2,
+    "externalId": "12345",
+    "internalId": 45436,
+    "masterExternalId": "12345",
+    "name": "Acme Inc."
+  }
+]
+shoppinglists: [
+  {
+    "products": "lipstick, blusher",
+    "shoppinglistId": 1
+  }
+]

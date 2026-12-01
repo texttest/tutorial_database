@@ -1,0 +1,20 @@
+customers: [
+  {
+    "addressId": 1,
+    "companyNumber": "470813-8895",
+    "customerType": 2,
+    "externalId": "12345",
+    "internalId": 45435,
+    "masterExternalId": null,
+    "name": "Acme Inc."
+  },
+  {
+    "addressId": null,
+    "companyNumber": "470813-8895",
+    "customerType": 2,
+    "externalId": null,
+    "internalId": 45435234,
+    "masterExternalId": "12345",
+    "name": "Acme Inc."
+  }
+]

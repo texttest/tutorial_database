@@ -1,1 +1,1 @@
-ConflictException: Existing customer for externalCustomer {externalId} already exists and is not a company
+ConflictException: Existing customer for externalCustomer 12345 already exists and is not a company

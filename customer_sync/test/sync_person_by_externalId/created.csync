@@ -1,0 +1,20 @@
+addresses: [
+  {
+    "addressId": 1,
+    "city": "Stockholm",
+    "postalCode": "SE-123 45",
+    "street": "123 main st"
+  }
+]
+customer_shoppinglists: [
+  {
+    "customerId": 1,
+    "shoppinglistId": 1
+  }
+]
+shoppinglists: [
+  {
+    "products": "lipstick, foundation",
+    "shoppinglistId": 1
+  }
+]

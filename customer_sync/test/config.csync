@@ -1,5 +1,9 @@
 # Full path to the System Under Test (or Java Main Class name)
-executable:${TEXTTEST_HOME}/test/test_rig.py
+executable:${TEXTTEST_ROOT}/test_rig.py
+
+# Run the test rig in this exercise's uv environment (see ../pyproject.toml),
+# which has dbtext and the program's own dependencies installed
+interpreter:uv run --quiet --project ${TEXTTEST_ROOT}/..
 
 # Naming scheme to use for files for stdin,stdout and stderr
 filename_convention_scheme:standard
@@ -12,8 +16,7 @@ copy_test_path:empty_db.sql
 copy_test_path:db_tables
 
 [collate_file]
-customers:db_customers.dbtext
-addresses:db_addresses.dbtext
-customer_shoppinglists:db_customer_shoppinglists.dbtext
-shopping_lists:db_shoppinglists.dbtext
+created:created.json
+updated:updated.json
+deleted:deleted.json
 [end]

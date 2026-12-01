@@ -1,0 +1,31 @@
+addresses: [
+  {
+    "addressId": 1,
+    "city": "Stockholm",
+    "postalCode": "SE-123 45",
+    "street": "123 main st"
+  }
+]
+customer_shoppinglists: [
+  {
+    "customerId": 1,
+    "shoppinglistId": 1
+  }
+]
+customers: [
+  {
+    "addressId": 1,
+    "companyNumber": null,
+    "customerType": 1,
+    "externalId": "12345",
+    "internalId": 1,
+    "masterExternalId": "12345",
+    "name": "Joe Bloggs"
+  }
+]
+shoppinglists: [
+  {
+    "products": "lipstick, foundation",
+    "shoppinglistId": 1
+  }
+]

@@ -1,17 +1,12 @@
-
-
 CREATE TABLE wildlife (
-    internalId        INT IDENTITY(1,1),
-    name        VARCHAR(100),
-    type        VARCHAR(16),
-    PRIMARY KEY (internalId)
+    internalId  INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        VARCHAR(100) COLLATE NOCASE,  -- compare names ignoring case, like SQL Server does by default
+    type        VARCHAR(16)
 );
 
-
 CREATE TABLE observations (
-    internalId        INT IDENTITY(1,1),
-    date         DATE,
-    wildlifeId   INT,
-    PRIMARY KEY (internalId),
+    internalId  INTEGER PRIMARY KEY AUTOINCREMENT,
+    date        DATE,
+    wildlifeId  INT,
     FOREIGN KEY (wildlifeId) REFERENCES wildlife(internalId)
 );
